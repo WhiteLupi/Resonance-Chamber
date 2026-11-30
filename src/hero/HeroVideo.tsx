@@ -30,14 +30,22 @@ export function HeroVideo({ wakeRef, onCharge, onLock }: Props) {
     if (!stage || !grow || !loop) return;
     let started = false;
     let looping = false;
+    let locked = false;
     let raf = 0;
     let stall = 0;
 
+    const lock = () => {
+      if (locked) return;
+      locked = true;
+      cancelAnimationFrame(raf);
+      clearTimeout(stall);
+      onLock();
+    };
     const follow = () => {
       const charge = Math.min(1, Math.max(0, (grow.currentTime - HOLD_AT_S) / (LOCK_AT_S - HOLD_AT_S)));
       onCharge(charge);
       if (charge >= 1) {
-        onLock();
+        lock();
         return;
       }
       raf = requestAnimationFrame(follow);
@@ -45,8 +53,8 @@ export function HeroVideo({ wakeRef, onCharge, onLock }: Props) {
     const wake = () => {
       if (started) return;
       started = true;
-      stall = window.setTimeout(onLock, STALL_MS);
-      grow.play().catch(onLock);
+      stall = window.setTimeout(lock, STALL_MS);
+      grow.play().catch(lock);
       // Fetched only once wanted, and started inside the gesture so iOS lets
       // it play later without one.
       loop.load();

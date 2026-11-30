@@ -63,6 +63,9 @@ function App() {
         unsubHover()
         scene.dispose()
       }
+    }).catch((error) => {
+      console.error(error)
+      if (!cancelled) setLocked(true)
     })
     return () => {
       cancelled = true
@@ -186,7 +189,6 @@ function App() {
       if (!raf) raf = requestAnimationFrame(frame);
     };
 
-    setProgress(0);
     computeProgress();
     computeJourney();
     window.addEventListener('scroll', schedule, { passive: true });
