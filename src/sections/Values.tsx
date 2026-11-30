@@ -2,7 +2,7 @@ import { useInView } from './useInView';
 import './sections.css';
 
 // One value per screen. The left half belongs to the seal, which answers each
-// value through its journey keyframe (App: `value-<name>`).
+// value through its journey keyframe (journey.ts: `value-<name>`).
 type Value = {
   name: string;
   line: string;

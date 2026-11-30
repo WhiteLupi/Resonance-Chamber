@@ -1,5 +1,5 @@
-/* Self-hosted (latin subsets, preloaded in index.html) — the Google Fonts
-   stylesheet was a render-blocking third-party chain on the critical path. */
+/* Self-hosted latin subsets, preloaded in index.html: no third-party request
+   on the critical path. */
 @font-face {
   font-family: 'Boldonse';
   font-style: normal;
@@ -45,7 +45,7 @@
   --sec-pad: clamp(56px, 9vh, 150px);
   --content-safe-pad: clamp(28px, 3.8vw, 78px);
   /* Content column: on a wide screen the composition doesn't spread to the
-     edges. Must match CONTENT_MAX in App.tsx (seal positions). */
+     edges. Must match CONTENT_MAX in journey.ts (seal positions). */
   --content-max: 1600px;
   --gutter: max(var(--pad), var(--content-safe-pad), calc((100vw - var(--content-max)) / 2));
   /* Teal type family — patina, not mint. --teal-dim is a hairline-only ink. */

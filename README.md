@@ -23,7 +23,6 @@ React 19, TypeScript, Vite, three.js, Lenis.
 - `src/hero/`: the WebGL scene (`glScene.ts`, `gl/*`), the hold ritual, the navbar and the cursor
 - `src/about/`: the manifesto and the letter-to-sign swaps
 - `src/sections/`: what I keep, and the closing
-- `archive/`: an earlier vein variant, kept so it can be brought back
 
 ## Run
 
