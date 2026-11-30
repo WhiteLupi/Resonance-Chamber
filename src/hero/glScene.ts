@@ -34,8 +34,7 @@ export type HeroScene = {
   /** Fires when the pointer enters/leaves the seal core's screen disc — drives
       the cursor "hold"/"wave" affordance so it only shows over the ball. */
   onHover: (cb: (over: boolean) => void) => () => void;
-  /** Keyboard door into the ritual: an explicit control (the HOLD prompt
-      button) replaces the pointer's spatial targeting, so no hit-test here —
+  /** Keyboard door into the ritual (holding Enter): no hit-test here, but the
       same charge/wave path as pressing the ball. */
   holdStart: () => void;
   holdEnd: () => void;
@@ -130,8 +129,7 @@ export function startHero(host: HTMLElement): HeroScene {
   // silhouette; the lines antialias themselves in their shaders.
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000);
-  // The original look was tuned through a composer that wrote linear values
-  // straight to the screen; matching that keeps the palette identical.
+  // The palette is tuned in linear values written straight to the screen.
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   let pixelRatioCap = MAX_PIXEL_RATIO;
   const pixelRatio = () => Math.min(window.devicePixelRatio || 1, pixelRatioCap);

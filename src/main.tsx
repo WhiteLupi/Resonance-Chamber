@@ -28,11 +28,18 @@ if (CLICK_IDS.some((id) => entryUrl.searchParams.has(id))) {
 
 // The first response ships a plain-text copy of this page inside #root (see
 // index.html) so text extractors that drop <noscript> and JSON-LD still read
-// something. A JS-capable browser hides it before paint; remove it here so the
-// node is gone for good and React starts from an empty container.
-document.getElementById('prerender')?.remove()
+// something. A JS-capable browser hides it before paint and React clears it on
+// its first commit. If the app crashes, the copy goes back in and the error
+// reaches index.html's handler, which shows it instead of a black page.
+const container = document.getElementById('root')!
+const prerender = document.getElementById('prerender')
 
-createRoot(document.getElementById('root')!).render(
+createRoot(container, {
+  onUncaughtError: (error) => {
+    if (prerender) container.replaceChildren(prerender)
+    reportError(error)
+  },
+}).render(
   <StrictMode>
     <App />
   </StrictMode>,

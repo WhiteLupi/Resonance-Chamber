@@ -200,16 +200,24 @@ export function createVeins(parent: THREE.Object3D, accent: THREE.Color) {
   };
   // Growing the figure takes tens of ms — hundreds on a slow phone — so it runs
   // in a worker. Nothing is visible before the visitor holds the core anyway.
+  const growHere = () => fill(packFigure(buildFigure(baseRadius)));
+  const settle = () => {
+    worker?.terminate();
+    worker = null;
+  };
   try {
     worker = new Worker(new URL('./veins.worker.ts', import.meta.url), { type: 'module' });
     worker.onmessage = (e: MessageEvent<VeinBuffers>) => {
       fill(e.data);
-      worker?.terminate();
-      worker = null;
+      settle();
+    };
+    worker.onerror = () => {
+      settle();
+      growHere();
     };
     worker.postMessage({ baseRadius });
   } catch {
-    queueMicrotask(() => fill(packFigure(buildFigure(baseRadius))));
+    queueMicrotask(growHere);
   }
 
   const white = new THREE.Color(BASE_COLOR);
