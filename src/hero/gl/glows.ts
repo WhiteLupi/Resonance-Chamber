@@ -26,8 +26,8 @@ const additive = (fragmentShader: string, uniforms: Record<string, THREE.IUnifor
     depthWrite: false,
   });
 
-// Soft accent halo around the core plus the luminous spill the old bloom pass
-// gave it — one quad of fill instead of a fullscreen blur chain.
+// Soft accent halo around the core plus a luminous bloom spill — one quad of
+// fill instead of a fullscreen blur chain.
 const glowFragment = /* glsl */ `
   uniform vec3 uColor;
   uniform float uHalo;
@@ -36,7 +36,7 @@ const glowFragment = /* glsl */ `
   void main() {
     float r = length(vUv - 0.5) * 2.0;
     if (r >= 1.0) discard;
-    // Halo: same stops as the old radial gradient (0.55 → 0.30 → 0.08 → 0).
+    // Halo: a radial gradient with stops 0.55 → 0.30 → 0.08 → 0.
     // The quad is twice the halo's size so the bloom spill has room.
     float rh = r * 2.0;
     float halo = rh < 0.3 ? mix(0.55, 0.30, rh / 0.3)
@@ -45,7 +45,7 @@ const glowFragment = /* glsl */ `
                : 0.0;
     float bloom = exp(-r * r * 9.0) + 0.35 * exp(-r * 4.0);
     bloom *= 1.0 - smoothstep(0.75, 1.0, r);
-    // The spill whitens toward the centre, where the old bloom saturated.
+    // The spill whitens toward the centre, where bloom would saturate.
     vec3 spill = mix(uColor * 2.0, vec3(1.0), exp(-r * r * 40.0));
     vec3 col = uColor * halo * uHalo + spill * bloom * uBloom;
     gl_FragColor = vec4(col, 1.0);
@@ -63,8 +63,8 @@ export function createCoreGlow(parent: THREE.Object3D, accent: THREE.Color) {
   halo.frustumCulled = false;
   parent.add(halo);
   const update = (haloScale: number, haloOpacity: number, bloomStrength: number) => {
-    // The halo quad doubles as the bloom carrier; the old halo sprite was
-    // 1.0–1.5 units and the bloom spill reached ~2× that.
+    // The halo quad doubles as the bloom carrier: the halo spans 1.0–1.5
+    // units and the spill reaches ~2× that.
     halo.scale.setScalar(haloScale * 2.0);
     uniforms.uHalo.value = haloOpacity;
     uniforms.uBloom.value = bloomStrength;
@@ -84,7 +84,7 @@ const ringFragment = /* glsl */ `
   varying vec2 vUv;
   void main() {
     float r = length(vUv - 0.5) * 2.0;
-    // The old canvas gradient ran from radius 80 to 128 of 128: map to t.
+    // The ring's band sits between radius 80 and 128 of 128: map it to t.
     float t = (r * 128.0 - 80.0) / 48.0;
     float a = t < 0.70 ? 0.0
             : t < 0.86 ? mix(0.0, 0.30, (t - 0.70) / 0.16)
